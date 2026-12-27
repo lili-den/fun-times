@@ -19,6 +19,9 @@
   .screen { position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center;
     padding:24px 16px calc(env(safe-area-inset-bottom,0px) + 24px); text-align:center; overflow-y:auto; }
   .screen.dim { background:rgba(255,248,236,.86); }
+  /* centred when it fits, starts at the top when it does not (sideways phones) */
+  #intro, #endScreen { justify-content:flex-start; }
+  #intro::before, #intro::after, #endScreen::before, #endScreen::after { content:""; margin:auto; }
   #hall { justify-content:flex-start; padding-top:calc(env(safe-area-inset-top,0px) + 20px); background:linear-gradient(#bfe8ff,#fff3df 60%); }
   .wrap { width:min(100%,460px); }
   h1 { font-family:var(--title); font-weight:400; font-size:44px; margin:0; color:#3b2b22; letter-spacing:2px; }
@@ -51,7 +54,7 @@
   .gal div { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:4/3; background:#f1e6d4; display:grid; place-items:center; color:#c7ab84; font-size:20px; }
   .gal canvas { width:100%; height:100%; display:block; }
   .gal small { position:absolute; left:0; right:0; bottom:0; font-size:10.5px; background:rgba(255,255,255,.82); color:#3b2b22; text-align:center; line-height:1.5; }
-  #endPic { width:min(80vw,320px); border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,.15); display:block; margin:8px auto; }
+  #endPic { width:min(80vw,320px,52vh); border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,.15); display:block; margin:8px auto; }
   .tips { font-size:13.5px; color:var(--dim); line-height:1.65; text-align:left; margin:6px 4px 10px; }
   .tips b { color:var(--ink); }
   .btn { background:linear-gradient(#ffd97a,#ffb547); color:#4a2c00; border:none; border-radius:999px; font-size:20px; font-weight:700;
@@ -67,9 +70,12 @@
   .iconbtn { pointer-events:auto; background:var(--panel); border:none; color:var(--ink); border-radius:999px; width:44px; height:44px; font-size:18px; cursor:pointer; margin-left:8px; box-shadow:0 3px 10px rgba(0,0,0,.1); }
   /* the chip is read from about two metres away: big words, few of them */
   .chip { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 12px); transform:translateX(-50%); z-index:3; width:max-content; max-width:96vw;
-    background:rgba(255,250,240,.95); border-radius:24px; padding:.3em .75em .35em; font-size:clamp(26px, min(10vw, 7.4vh), 58px); font-weight:800; line-height:1.2; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.14); }
+    background:rgba(255,250,240,.95); border-radius:24px; padding:.3em .6em .35em; font-size:clamp(26px, min(10vw, 7.4vh), 58px); font-weight:800; line-height:1.2; text-align:center; text-wrap:balance; box-shadow:0 4px 14px rgba(0,0,0,.14); }
   .chip small { display:block; font-size:.56em; font-weight:600; color:#6b5647; line-height:1.3; margin-top:.15em; }
-  .chip .n { display:inline-block; min-width:1.1em; font-size:1.5em; line-height:1; color:#2f9e6e; font-variant-numeric:tabular-nums; vertical-align:-.08em; }
+  .chip .n, .chip::before { display:inline-block; font-size:1.5em; line-height:1; vertical-align:-.08em; }
+  .chip::before { content:"\200b"; } /* same height with or without the number, so the picture above does not jump */
+  .chip .n { min-width:.8em; color:#2f9e6e; font-variant-numeric:tabular-nums; }
+  .chip .cnt { white-space:nowrap; }
   #intro { background:rgba(255,248,236,.9); }
   #intro .ic { font-size:56px; line-height:1; }
   #intro canvas { width:min(180px, 26vh); height:min(180px, 26vh); margin:8px auto; display:block; }
@@ -80,6 +86,14 @@
   .stats b { display:block; font-size:34px; color:var(--ink); font-variant-numeric:tabular-nums; }
   .say { font-size:19px; line-height:1.6; margin:10px 0 2px; max-width:380px; }
   #endTitle { font-size:clamp(30px, 9vw, 44px); }
+  @media (max-height:480px) {
+    #intro, #endScreen { padding-top:10px; padding-bottom:10px; }
+    #intro .ic { display:none; }
+    #intro .sub { margin:0 0 2px; }
+    #intro ul { font-size:16px; line-height:1.4; max-width:none; }
+    #intro .row { margin-top:6px; }
+    #intro .count { margin-top:4px; }
+  }
 </style>
 </head>
 <body>
@@ -356,7 +370,7 @@ function moveText(m) {
     case "fold": return [`背挺直往前弯，手伸向${s}脚`, "膝盖可微弯，有拉伸感就停", `弯腰摸${s}脚`];
     case "lunge": return [`${s}脚在前弓步，后腿伸直`, "往下沉，前膝别过脚尖", `${s}脚在前弓步`];
     case "quad": return [`扶着椅子，${s}手拉${s}脚背`, "脚跟贴屁股，膝盖朝下", `拉${s}脚背`];
-    case "raise": return [`扶着椅子，${s}腿往旁边抬`, "腿伸直，慢慢抬，慢慢放", `${s}腿往旁边抬`];
+    case "raise": return [`扶着椅子，${s}腿往旁边抬`, "腿伸直，慢慢抬，慢慢放", `${s}腿侧抬`];
   }
   return ["", "", ""];
 }
@@ -613,7 +627,8 @@ function standLayout() {
     return { board, demo, skel: sh > 90 ? { x: cx + (colW - sw) / 2, y: top + sz + 12, w: sw, h: sh } : null };
   }
   const sz = demoSz(), dTop = pad + (W < 560 ? 62 : 8), demo = { x: W / 2, y: dTop + sz / 2, sz };
-  const w = Math.min(W * 0.88, 480, (H * 0.34) * 4 / 3), h = w * 0.75, board = { x: (W - w) / 2, y: dTop + sz + 12, w, h };
+  const bTop = dTop + sz + 12, hMax = clamp(bottom - bTop - 130, H * 0.2, H * 0.34); // short phones: a smaller puzzle keeps room for the body view
+  const w = Math.min(W * 0.88, 480, hMax * 4 / 3), h = w * 0.75, board = { x: (W - w) / 2, y: bTop, w, h };
   const st = board.y + h + 30, sh = Math.min(bottom - st, 320), sw = Math.min(W * 0.6, sh * 0.62);
   return { board, demo, skel: sh > 90 ? { x: (W - sw) / 2, y: st, w: sw, h: sh } : null };
 }
@@ -781,7 +796,7 @@ function update(dt, now) {
   if (phase === "intro") { introT += dt; $("inCount").textContent = `${Math.max(0, Math.ceil(6 - introT))} 秒后自动开始`; if (introT >= 6) beginLevel(); return; }
   if (phase === "calib") {
     const fOK = !calNeed.face || faceOK(now), pOK = !calNeed.pose || poseOK(now), sm = calNeed.stand ? standM() : null, sOK = !calNeed.stand || (sm && sm.legs);
-    if (!fOK || !pOK || !sOK) { calib = { t: 0, ys: [], rs: [], ts: [], hx: [], st: [] }; chip(!sOK ? "往后站，拍到头和脚" : !fOK ? "看不到脸，往前挪" : "拍到两边肩膀", calNeed.stand ? "手机立在地上，人离远一点" : "手机竖着立好，人在画面中间"); return; }
+    if (!fOK || !pOK || !sOK) { calib = { t: 0, ys: [], rs: [], ts: [], hx: [], st: [] }; chip(!sOK ? "往后站，拍到全身" : !fOK ? "看不到脸，往前挪" : "拍到两边肩膀", calNeed.stand ? "手机立在地上，人离远一点" : "手机竖着立好，人在画面中间"); return; }
     if (calNeed.stand && !testMode && D.shake > 0.35) { calib = { t: 0, ys: [], rs: [], ts: [], hx: [], st: [] }; chip("站直，别动", "双脚和肩膀一样宽，手放两边"); return; }
     calib.t += dt; calib.ys.push(D.yaw); calib.rs.push(D.roll); calib.ts.push(D.tilt); calib.hx.push(D.headX);
     if (sm && !sm.fake) calib.st.push({ torso: sm.torso, hipY: sm.hp.y, hipW: sm.hipW, thigh: (sm.P.lk.y + sm.P.rk.y) / 2 - sm.hp.y, shin: (sm.P.la.y + sm.P.ra.y - sm.P.lk.y - sm.P.rk.y) / 2, offL: sm.hp.x - sm.P.la.x, offR: sm.P.ra.x - sm.hp.x });
@@ -801,7 +816,7 @@ function update(dt, now) {
   // ---- play ----
   const c = cur; if (!c) return;
   c.t += dt;
-  const [a, b, sa] = moveText(c), num = (n) => `<b class="n">${n}</b>`;
+  const [a, b, sa] = moveText(c), num = (n) => `<b class="n">${n}</b>`, cnt = `<span class="cnt">${num(c.reps)}/${c.need}</span>`;
   if (!ready(c, now)) { chip(c.kind === "turn" || c.kind === "tilt" ? "看不到脸" : STAND_KINDS.has(c.kind) ? "往后站，拍到全身" : "拍到肩膀和双手", c.kind === "turn" || c.kind === "tilt" ? "往镜头前挪一挪" : "先等你"); return; }
   if (needNeutral) {
     const amt = amount(c), back = c.kind === "wing" ? D.down || !D.w : Math.abs(amt) < 0.45 && (c.kind !== "cross" || amt < 0.6);
@@ -810,7 +825,7 @@ function update(dt, now) {
   }
   if (c.kind === "flap") {
     // down, then W held a moment = one flap
-    const fa = `扇翅膀 ${num(c.reps)}/${c.need}`;
+    const fa = `扇翅膀 ${cnt}`;
     if (c.fs === "down") { chip(fa, D.down ? "举起来，举成 W" : "先把手放下来"); if (D.down) c.fs = "up"; }
     else if (c.fs === "up") { chip(fa, D.w ? "停一下……" : D.wHint); if (D.w) { c.hold += dt; stretchSec += dt; if (c.hold >= 0.9) { c.reps++; c.hold = 0; c.fs = "down"; sfx.rep(); flapKick(); } } else c.hold = Math.max(0, c.hold - dt); }
     if (c.reps >= c.need) return stepDone();
@@ -819,7 +834,7 @@ function update(dt, now) {
   if (c.kind === "raise") {
     // leg down, then up to the side and held for a second = one lift
     const amt = amount(c);
-    const ra = `${sa} ${num(c.reps)}/${c.need}`;
+    const ra = `${sa} ${cnt}`;
     if (c.fs !== "up") { chip(ra, amt < 0.35 ? "慢慢抬起来" : "慢慢放下来"); if (amt < 0.35) c.fs = "up"; }
     else if (amt >= 1) { c.hold += dt; stretchSec += dt; chip(ra, "停一下……"); if (c.hold >= 1) { c.reps++; c.hold = 0; c.fs = "down"; sfx.rep();
       if (intf && !intf.done && si === intf.at) { c.need += 1; intf.done = true; word(W / 2, H * 0.3, "起风了！多抬一下", "#2f9e6e", 26); } } }
@@ -833,7 +848,7 @@ function update(dt, now) {
     const wrong = Math.max(-(D.wr.L.acc - c.acc0.L) * c.side, -(D.wr.R.acc - c.acc0.R) * c.side) / TAU;
     const n = Math.floor(turns + 0.1);
     if (n > c.reps) { c.reps = n; sfx.rep(); stretchSec += 1.5; burst(W / 2, H * 0.36, ["#ffd76b", "#8fd0ff", "#fff"], 8); }
-    chip(wrong > 1 && turns < 0.5 ? "反了，换个方向" : `${sa} ${num(c.reps)}/${c.need}`, wrong > 1 && turns < 0.5 ? "跟着箭头转" : "手腕手臂一起转");
+    chip(wrong > 1 && turns < 0.5 ? "反了，换个方向" : `${sa} ${cnt}`, wrong > 1 && turns < 0.5 ? "跟着箭头转" : "手腕手臂一起转");
     if (c.reps >= c.need) return stepDone();
     return;
   }
@@ -1142,7 +1157,7 @@ function drawDemo(c, x, y, sz, m, t) {
 
 function drawCam() {
   if (testMode || !stream || video.readyState < 2) return;
-  const w = clamp(W * 0.2, 64, 120), h = w * 4 / 3, x = W - w - 12, y = (parseFloat(getComputedStyle($("hud")).paddingTop) || 10) + 52;
+  const w = clamp(Math.min(W, H) * 0.2, 64, 120), h = w * 4 / 3, x = W - w - 12, y = (parseFloat(getComputedStyle($("hud")).paddingTop) || 10) + 52;
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip();
   const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(w / vw, h / vh);
   ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.globalAlpha = 0.85; ctx.drawImage(video, (w - vw * s) / 2, (h - vh * s) / 2, vw * s, vh * s); ctx.restore();
@@ -1158,7 +1173,7 @@ function draw() {
   if (phase !== "idle") { if (L0.stand) drawStandScene(); else { SCENES[id](); drawFlower(phase === "bloom" ? 1 : phase === "play" ? levelProg() : 0); } }
   if (phase === "play" && cur) {
     if (L0.stand) { const d = standLayout().demo; drawDemoStand(ctx, d.x, d.y, d.sz, cur, T); }
-    else { const sz = demoSz(), top = hudPad() + (W < 560 ? 62 : 8); drawDemo(ctx, W / 2, top + sz / 2, sz, cur, T); }
+    else { const ls = landscape(), sz = demoSz(), top = hudPad() + (ls ? 52 : W < 560 ? 62 : 8); drawDemo(ctx, ls ? W * 0.3 : W / 2, top + sz / 2, sz, cur, T); } // sideways: beside the picture, not on top of it
     if (!needNeutral) drawMeter(cur);
   }
   drawCam();
