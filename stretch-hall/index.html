@@ -1120,7 +1120,7 @@ function drawFlower(prog) {
 }
 function drawMeter(c) {
   if (!c || !(c.kind in assist)) return;
-  const amt = clamp(amount(c), -0.3, 1.25), bR = level().stand ? boardRect() : null, bw = Math.min(bR ? bR.w * 0.8 : W * 0.55, 240), bx = (bR ? bR.x + bR.w / 2 : W / 2) - bw / 2, f = bR ? null : flowerPos(), by = bR ? bR.y + bR.h + 4 : f.y - f.r - 30;
+  const amt = clamp(amount(c), -0.3, 1.25), side = !level().stand && landscape(), bR = level().stand ? boardRect() : null, bw = side ? demoSz() : Math.min(bR ? bR.w * 0.8 : W * 0.55, 240), bx = (bR ? bR.x + bR.w / 2 : side ? W * 0.3 : W / 2) - bw / 2, f = bR ? null : flowerPos(), by = bR ? bR.y + bR.h + 4 : side ? hudPad() + 52 + bw + 14 : f.y - f.r - 30; // sideways it sits under the move picture
   ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.roundRect(bx, by, bw, 12, 6); ctx.fill();
   ctx.fillStyle = amt >= 1 ? "#4fc28e" : "#ffb547"; ctx.beginPath(); ctx.roundRect(bx, by, bw * clamp(amt / 1.2, 0, 1), 12, 6); ctx.fill();
   ctx.fillStyle = "#3b2b22"; ctx.fillRect(bx + bw / 1.2 - 1.5, by - 4, 3, 20);
